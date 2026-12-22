@@ -796,6 +796,69 @@
       font-size: 13.5px;
     }
 
+    /* Cloud sync */
+    .sync-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sync-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .sync-badge.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .sync-badge.syncing {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .sync-badge.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .input-with-btn .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sync-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid #f1f3f5;
+    }
+
     /* Section blocks (Exam & Data view) */
     .section-block {
       margin-bottom: 18px;
@@ -1223,6 +1286,39 @@
 
         <div class="section-block">
           <div class="section-header">
+            <h2 class="section-title">Đồng bộ đám mây (Firebase)</h2>
+            <span class="sync-badge" id="syncStatusBadge">Chưa bật</span>
+          </div>
+          <div class="card sync-card">
+            <p class="backup-desc">Dán đường link <strong>Realtime Database</strong> và <strong>Mã đồng bộ riêng</strong> của bạn. Cài đặt chỉ lưu trên máy này, không lộ lên GitHub.</p>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="syncDbUrl">Firebase Database URL</label>
+              <input class="form-input" id="syncDbUrl" type="url" placeholder="https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app" autocomplete="off" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="syncCode">Mã đồng bộ riêng (khớp với Rules)</label>
+              <div class="input-with-btn">
+                <input class="form-input" id="syncCode" type="password" placeholder="VD: onthi-chuyen-x8K2p9" autocomplete="off" />
+                <button class="btn btn-secondary btn-sm" id="toggleSyncCodeBtn" type="button">Hiện</button>
+              </div>
+            </div>
+            <label class="checkbox-row" style="font-size:13px;">
+              <input type="checkbox" id="syncAutoCheck" checked />
+              <span>Tự động đồng bộ khi thay đổi & khi mở app</span>
+            </label>
+            <div class="backup-actions">
+              <button class="btn btn-primary btn-sm" id="syncPullBtn" type="button">Tải từ mây về</button>
+              <button class="btn btn-secondary btn-sm" id="syncPushBtn" type="button">Đẩy lên mây</button>
+            </div>
+            <div class="sync-meta">
+              <span id="syncDetailText">Nhập thông tin rồi bấm Đẩy lên mây lần đầu.</span>
+              <button class="btn btn-ghost btn-sm" id="syncDisconnectBtn" type="button" style="color:var(--danger);display:none;padding:2px 6px;">Ngắt kết nối</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-header">
             <h2 class="section-title">Sao lưu & dữ liệu</h2>
           </div>
           <div class="card backup-card">
@@ -1378,6 +1474,7 @@
   <script>
     (function () {
       const STORAGE_KEY = 'lich_on_thi_chuyen_v1';
+      const SYNC_KEY = 'lich_on_thi_chuyen_sync_v1';
       const COLORS = ['#1d4ed8', '#0f766e', '#7c3aed', '#d97706', '#dc2626', '#475569'];
       // Day index: 1=T2 ... 6=T7, 0=CN (standard JS getDay())
       const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -1540,14 +1637,19 @@
         }
       }
 
-      function saveState() {
-        state.updatedAt = new Date().toISOString();
+      function saveState(skipCloudPush) {
+        if (!skipCloudPush) {
+          state.updatedAt = new Date().toISOString();
+        }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           // Ignore storage quota or sandbox restrictions
         }
         updateLastSavedLabel();
+        if (!skipCloudPush && typeof scheduleCloudPush === 'function') {
+          scheduleCloudPush();
+        }
       }
 
       let state = loadState();
@@ -1931,6 +2033,7 @@
           }).join('');
         }
         updateLastSavedLabel();
+        if (typeof renderSyncUI === 'function') renderSyncUI();
       }
 
       function renderAll() {
@@ -1947,242 +2050,7 @@
         document.querySelectorAll('.nav-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.tab === tab);
         });
-        // Landscape timetable PNG generator (pure offline canvas)
-      let latestPngDataUrl = '';
-
-      function drawRoundedRect(ctx, x, y, w, h, r) {
-        const radius = Math.min(r, w / 2, h / 2);
-        ctx.beginPath();
-        ctx.moveTo(x + radius, y);
-        ctx.arcTo(x + w, y, x + w, y + h, radius);
-        ctx.arcTo(x + w, y + h, x, y + h, radius);
-        ctx.arcTo(x, y + h, x, y, radius);
-        ctx.arcTo(x, y, x + w, y, radius);
-        ctx.closePath();
-      }
-
-      function wrapCanvasText(ctx, text, maxWidth) {
-        const words = String(text || '').split(/\s+/).filter(Boolean);
-        if (!words.length) return [''];
-        const lines = [];
-        let line = words[0];
-        for (let i = 1; i < words.length; i++) {
-          const test = line + ' ' + words[i];
-          if (ctx.measureText(test).width <= maxWidth) {
-            line = test;
-          } else {
-            lines.push(line);
-            line = words[i];
-          }
-        }
-        lines.push(line);
-        return lines;
-      }
-
-      function buildTimetablePng() {
-        const W = 1920;
-        const padX = 56;
-        const padTop = 52;
-        const padBottom = 46;
-        const headerH = 98;
-        const gap = 14;
-        const colW = (W - padX * 2 - gap * 6) / 7;
-        const colHeaderH = 48;
-        const cardPadX = 14;
-        const cardPadY = 12;
-        const cardGap = 12;
-        const cardInnerW = colW - cardPadX * 2 - 4;
-        const fontFamily = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-
-        // Measure dynamic height needed
-        const measureCanvas = document.createElement('canvas');
-        const mctx = measureCanvas.getContext('2d');
-        let maxColBodyH = 480;
-        const colData = DAY_ORDER.map(dayNum => {
-          const sessions = getSessionsForDay(dayNum);
-          let h = 16;
-          const items = sessions.map(s => {
-            mctx.font = '600 18px ' + fontFamily;
-            const subjectLines = wrapCanvasText(mctx, s.subject, cardInnerW);
-            const hasType = !!s.type;
-            const cardH = cardPadY * 2 + 22 + 8 + subjectLines.length * 24 + (hasType ? 26 : 0);
-            h += cardH + cardGap;
-            return { s, subjectLines, cardH };
-          });
-          if (sessions.length) h += 6;
-          if (h > maxColBodyH) maxColBodyH = h;
-          return { dayNum, items };
-        });
-
-        const H = Math.max(960, padTop + headerH + colHeaderH + maxColBodyH + padBottom + 36);
-        const canvas = document.createElement('canvas');
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext('2d');
-
-        // Background
-        ctx.fillStyle = '#f6f7f9';
-        ctx.fillRect(0, 0, W, H);
-
-        // Header title
-        ctx.fillStyle = '#111827';
-        ctx.font = '700 38px ' + fontFamily;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillText('Thời Khóa Biểu Ôn Thi Chuyên', padX, padTop);
-
-        const totalSubjects = getUniqueSubjectsCount();
-        const totalSessions = state.sessions.reduce((a, s) => a + (s.days ? s.days.length : 0), 0);
-        ctx.fillStyle = '#6b7280';
-        ctx.font = '500 20px ' + fontFamily;
-        ctx.fillText(totalSubjects + ' môn học  •  ' + totalSessions + ' buổi mỗi tuần', padX, padTop + 50);
-
-        // Primary exam countdown pill on right
-        const primary = getPrimaryExam();
-        if (primary) {
-          const days = diffDaysFromToday(primary.date);
-          const rightText = days > 0 ? ('Còn ' + days + ' ngày') : (days === 0 ? 'Thi hôm nay' : 'Đã qua');
-          ctx.font = '700 20px ' + fontFamily;
-          const badgeW = Math.max(210, ctx.measureText(primary.name).width * 0.72 + 56, ctx.measureText(rightText).width + 64);
-          const badgeH = 68;
-          const bx = W - padX - badgeW;
-          const by = padTop + 4;
-          drawRoundedRect(ctx, bx, by, badgeW, badgeH, 14);
-          ctx.fillStyle = '#eff6ff';
-          ctx.fill();
-          ctx.strokeStyle = '#bfdbfe';
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#1d4ed8';
-          ctx.font = '700 23px ' + fontFamily;
-          ctx.textAlign = 'right';
-          ctx.fillText(rightText, W - padX - 20, by + 13);
-
-          ctx.fillStyle = '#3b82f6';
-          ctx.font = '500 15px ' + fontFamily;
-          const shortExam = primary.name.length > 34 ? primary.name.slice(0, 32) + '…' : primary.name;
-          ctx.fillText(shortExam + ' (' + formatVNDate(parseDateKey(primary.date)) + ')', W - padX - 20, by + 43);
-        }
-
-        // Grid wrapper card
-        const gridY = padTop + headerH;
-        const gridH = colHeaderH + maxColBodyH + 16;
-        drawRoundedRect(ctx, padX - 10, gridY - 10, W - padX * 2 + 20, gridH + 20, 18);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.strokeStyle = '#e5e7eb';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        // Columns
-        colData.forEach((col, i) => {
-          const x = padX + i * (colW + gap);
-          const isWeekend = col.dayNum === 6 || col.dayNum === 0;
-
-          // Day header
-          drawRoundedRect(ctx, x, gridY, colW, colHeaderH, 10);
-          ctx.fillStyle = isWeekend ? '#eff6ff' : '#f1f3f5';
-          ctx.fill();
-
-          ctx.fillStyle = isWeekend ? '#1d4ed8' : '#111827';
-          ctx.font = '700 19px ' + fontFamily;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(DAY_FULL[col.dayNum], x + colW / 2, gridY + colHeaderH / 2 + 1);
-
-          // Session cards
-          let y = gridY + colHeaderH + 14;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
-
-          if (!col.items.length) {
-            ctx.fillStyle = '#9ca3af';
-            ctx.font = '500 16px ' + fontFamily;
-            ctx.textAlign = 'center';
-            ctx.fillText('Trống', x + colW / 2, y + 18);
-            ctx.textAlign = 'left';
-          } else {
-            col.items.forEach(({ s, subjectLines, cardH }) => {
-              drawRoundedRect(ctx, x, y, colW, cardH, 11);
-              ctx.fillStyle = '#fafafa';
-              ctx.fill();
-              ctx.strokeStyle = '#e5e7eb';
-              ctx.lineWidth = 1.2;
-              ctx.stroke();
-
-              // Left color bar
-              drawRoundedRect(ctx, x, y, 5.5, cardH, 3);
-              ctx.fillStyle = s.color || COLORS[0];
-              ctx.fill();
-
-              // Time
-              ctx.fillStyle = '#6b7280';
-              ctx.font = '700 15.5px ' + fontFamily;
-              ctx.fillText((s.start || '') + ' – ' + (s.end || ''), x + cardPadX + 4, y + cardPadY);
-
-              // Subject lines
-              ctx.fillStyle = '#111827';
-              ctx.font = '600 18px ' + fontFamily;
-              let ty = y + cardPadY + 26;
-              subjectLines.forEach(line => {
-                ctx.fillText(line, x + cardPadX + 4, ty);
-                ty += 24;
-              });
-
-              // Type pill
-              if (s.type) {
-                const label = TYPE_LABEL[s.type] || 'Môn học';
-                ctx.font = '600 12.5px ' + fontFamily;
-                const tw = ctx.measureText(label).width + 16;
-                drawRoundedRect(ctx, x + cardPadX + 4, ty + 4, tw, 21, 999);
-                ctx.fillStyle = s.type === 'chuyen' ? '#eff6ff' : '#f1f3f5';
-                ctx.fill();
-                ctx.fillStyle = s.type === 'chuyen' ? '#1d4ed8' : '#4b5563';
-                ctx.fillText(label, x + cardPadX + 12, ty + 7.5);
-              }
-
-              y += cardH + cardGap;
-            });
-          }
-        });
-
-        // Footer
-        ctx.fillStyle = '#9ca3af';
-        ctx.font = '500 15px ' + fontFamily;
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText('Xuất ngày ' + formatVNDate(new Date()), W - padX, H - 18);
-
-        return canvas.toDataURL('image/png');
-      }
-
-      document.getElementById('exportImageBtn').addEventListener('click', () => {
-        try {
-          latestPngDataUrl = buildTimetablePng();
-          document.getElementById('exportPreviewImg').src = latestPngDataUrl;
-          openModal('exportImageModal');
-        } catch (err) {
-          showToast('Không thể tạo ảnh trên trình duyệt này');
-        }
-      });
-
-      document.getElementById('downloadPngBtn').addEventListener('click', () => {
-        if (!latestPngDataUrl) return;
-        try {
-          const a = document.createElement('a');
-          a.href = latestPngDataUrl;
-          a.download = 'tkb-on-thi-chuyen-' + formatDateKey(new Date()) + '.png';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          showToast('Đã tải ảnh thời khóa biểu .png');
-        } catch (err) {
-          showToast('Bạn hãy nhấn giữ ảnh để lưu về máy');
-        }
-      });
-
-      renderAll();
+        renderAll();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -2641,7 +2509,517 @@
         );
       });
 
+      // Firebase Realtime Database REST Sync (no external SDK)
+      let syncPushTimer = null;
+      let syncStatus = 'idle'; // 'idle' | 'ok' | 'syncing' | 'err'
+      let syncMessage = '';
+
+      function loadSyncConfig() {
+        try {
+          const raw = localStorage.getItem(SYNC_KEY);
+          if (!raw) return { dbUrl: '', syncCode: '', autoSync: true, lastSyncedAt: '' };
+          const p = JSON.parse(raw);
+          return {
+            dbUrl: String(p.dbUrl || '').trim(),
+            syncCode: String(p.syncCode || '').trim(),
+            autoSync: p.autoSync !== false,
+            lastSyncedAt: p.lastSyncedAt || ''
+          };
+        } catch (err) {
+          return { dbUrl: '', syncCode: '', autoSync: true, lastSyncedAt: '' };
+        }
+      }
+
+      let syncConfig = loadSyncConfig();
+
+      function saveSyncConfig() {
+        try {
+          localStorage.setItem(SYNC_KEY, JSON.stringify(syncConfig));
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function cleanDbUrl(url) {
+        return String(url || '').trim().replace(/\/+$/, '');
+      }
+
+      function buildSyncEndpoint(cfg) {
+        const base = cleanDbUrl(cfg.dbUrl);
+        const code = String(cfg.syncCode || '').trim();
+        if (!base || !code) return '';
+        if (!/^https:\/\/[a-zA-Z0-9.-]+/.test(base)) return '';
+        return base + '/schedules/' + encodeURIComponent(code) + '.json';
+      }
+
+      function readSyncInputs() {
+        const urlEl = document.getElementById('syncDbUrl');
+        const codeEl = document.getElementById('syncCode');
+        const autoEl = document.getElementById('syncAutoCheck');
+        if (!urlEl || !codeEl || !autoEl) return false;
+        syncConfig.dbUrl = cleanDbUrl(urlEl.value);
+        syncConfig.syncCode = codeEl.value.trim();
+        syncConfig.autoSync = !!autoEl.checked;
+        saveSyncConfig();
+        return !!buildSyncEndpoint(syncConfig);
+      }
+
+      function setSyncStatus(status, message) {
+        syncStatus = status;
+        syncMessage = message || '';
+        renderSyncUI();
+      }
+
+      function formatShortTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function renderSyncUI() {
+        const badge = document.getElementById('syncStatusBadge');
+        const detail = document.getElementById('syncDetailText');
+        const urlEl = document.getElementById('syncDbUrl');
+        const codeEl = document.getElementById('syncCode');
+        const autoEl = document.getElementById('syncAutoCheck');
+        const discBtn = document.getElementById('syncDisconnectBtn');
+        if (!badge || !detail) return;
+
+        if (document.activeElement !== urlEl && !urlEl.value && syncConfig.dbUrl) {
+          urlEl.value = syncConfig.dbUrl;
+        }
+        if (document.activeElement !== codeEl && !codeEl.value && syncConfig.syncCode) {
+          codeEl.value = syncConfig.syncCode;
+        }
+        autoEl.checked = syncConfig.autoSync !== false;
+
+        const connected = !!buildSyncEndpoint(syncConfig);
+        discBtn.style.display = connected ? 'inline-flex' : 'none';
+
+        badge.className = 'sync-badge';
+        if (!connected) {
+          badge.textContent = 'Chưa bật';
+          detail.textContent = syncMessage || 'Nhập link Firebase và mã riêng để đồng bộ.';
+        } else if (syncStatus === 'syncing') {
+          badge.classList.add('syncing');
+          badge.textContent = 'Đang đồng bộ...';
+          detail.textContent = syncMessage || 'Đang kết nối Firebase...';
+        } else if (syncStatus === 'err') {
+          badge.classList.add('err');
+          badge.textContent = 'Lỗi đồng bộ';
+          detail.textContent = syncMessage || 'Kiểm tra lại URL, Mã đồng bộ hoặc Rules.';
+        } else if (syncStatus === 'ok' || syncConfig.lastSyncedAt) {
+          badge.classList.add('ok');
+          badge.textContent = 'Đã đồng bộ';
+          const t = formatShortTime(syncConfig.lastSyncedAt);
+          detail.textContent = syncMessage || (t ? 'Lần đồng bộ gần nhất lúc ' + t : 'Sẵn sàng đồng bộ.');
+        } else {
+          badge.textContent = 'Đã lưu cấu hình';
+          detail.textContent = 'Bấm Đẩy lên mây hoặc Tải từ mây về.';
+        }
+      }
+
+      async function pushToCloud(silent) {
+        const endpoint = buildSyncEndpoint(syncConfig);
+        if (!endpoint) {
+          if (!silent) showToast('Vui lòng nhập đúng URL Firebase và Mã đồng bộ');
+          return false;
+        }
+        setSyncStatus('syncing', 'Đang đẩy dữ liệu lên mây...');
+        try {
+          const res = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+          if (res.status === 401 || res.status === 403) {
+            setSyncStatus('err', 'Bị từ chối quyền (403). Kiểm tra Rules & Mã đồng bộ.');
+            if (!silent) showToast('Sai Mã đồng bộ hoặc Rules chưa khớp');
+            return false;
+          }
+          if (!res.ok) {
+            setSyncStatus('err', 'Lỗi máy chủ (' + res.status + '). Kiểm tra lại Database URL.');
+            if (!silent) showToast('Lỗi đẩy dữ liệu lên Firebase');
+            return false;
+          }
+          syncConfig.lastSyncedAt = new Date().toISOString();
+          saveSyncConfig();
+          setSyncStatus('ok', 'Đã đẩy lên mây lúc ' + formatShortTime(syncConfig.lastSyncedAt));
+          if (!silent) showToast('Đã đẩy dữ liệu lên Firebase');
+          return true;
+        } catch (err) {
+          setSyncStatus('err', 'Không kết nối được mạng hoặc sai URL.');
+          if (!silent) showToast('Không kết nối được Firebase');
+          return false;
+        }
+      }
+
+      async function pullFromCloud(opts) {
+        opts = opts || {};
+        const endpoint = buildSyncEndpoint(syncConfig);
+        if (!endpoint) {
+          if (!opts.silent) showToast('Vui lòng nhập đúng URL Firebase và Mã đồng bộ');
+          return false;
+        }
+        setSyncStatus('syncing', 'Đang tải dữ liệu từ mây...');
+        try {
+          const res = await fetch(endpoint, { method: 'GET' });
+          if (res.status === 401 || res.status === 403) {
+            setSyncStatus('err', 'Bị từ chối quyền (403). Kiểm tra Rules & Mã đồng bộ.');
+            if (!opts.silent) showToast('Sai Mã đồng bộ hoặc Rules chưa khớp');
+            return false;
+          }
+          if (!res.ok) {
+            setSyncStatus('err', 'Lỗi máy chủ (' + res.status + '). Kiểm tra lại Database URL.');
+            if (!opts.silent) showToast('Không tải được từ Firebase');
+            return false;
+          }
+          const cloudData = await res.json();
+          if (!cloudData) {
+            if (opts.autoPushIfEmpty) {
+              return await pushToCloud(opts.silent);
+            }
+            setSyncStatus('ok', 'Trên mây chưa có dữ liệu. Bấm Đẩy lên mây để lưu.');
+            if (!opts.silent) showToast('Trên mây chưa có dữ liệu');
+            return false;
+          }
+          if (!Array.isArray(cloudData.sessions) || !Array.isArray(cloudData.exams)) {
+            setSyncStatus('err', 'Dữ liệu trên mây không đúng định dạng.');
+            return false;
+          }
+
+          if (opts.onlyIfNewer) {
+            const localTime = Date.parse(state.updatedAt || 0) || 0;
+            const cloudTime = Date.parse(cloudData.updatedAt || 0) || 0;
+            if (cloudTime <= localTime) {
+              syncConfig.lastSyncedAt = new Date().toISOString();
+              saveSyncConfig();
+              setSyncStatus('ok', 'Dữ liệu trên máy đã là bản mới nhất.');
+              return true;
+            }
+          }
+
+          state = {
+            sessions: cloudData.sessions,
+            exams: cloudData.exams,
+            completions: cloudData.completions || {},
+            dailyNotes: cloudData.dailyNotes || {},
+            updatedAt: cloudData.updatedAt || new Date().toISOString()
+          };
+          saveState(true);
+          syncConfig.lastSyncedAt = new Date().toISOString();
+          saveSyncConfig();
+          renderAll();
+          setSyncStatus('ok', 'Đã đồng bộ từ mây lúc ' + formatShortTime(syncConfig.lastSyncedAt));
+          if (!opts.silent) showToast('Đã tải dữ liệu mới từ Firebase');
+          return true;
+        } catch (err) {
+          setSyncStatus('err', 'Không kết nối được mạng hoặc sai URL.');
+          if (!opts.silent) showToast('Không kết nối được Firebase');
+          return false;
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!syncConfig.autoSync || !buildSyncEndpoint(syncConfig)) return;
+        clearTimeout(syncPushTimer);
+        syncPushTimer = setTimeout(() => {
+          pushToCloud(true);
+        }, 650);
+      }
+
+      // Sync UI listeners
+      document.getElementById('toggleSyncCodeBtn').addEventListener('click', (e) => {
+        const input = document.getElementById('syncCode');
+        const showing = input.type === 'text';
+        input.type = showing ? 'password' : 'text';
+        e.currentTarget.textContent = showing ? 'Hiện' : 'Ẩn';
+      });
+
+      document.getElementById('syncAutoCheck').addEventListener('change', () => {
+        readSyncInputs();
+        renderSyncUI();
+      });
+
+      document.getElementById('syncDbUrl').addEventListener('blur', () => {
+        readSyncInputs();
+        renderSyncUI();
+      });
+
+      document.getElementById('syncCode').addEventListener('blur', () => {
+        readSyncInputs();
+        renderSyncUI();
+      });
+
+      document.getElementById('syncPushBtn').addEventListener('click', () => {
+        if (!readSyncInputs()) {
+          showToast('Nhập link https://...firebasedatabase.app và Mã đồng bộ');
+          return;
+        }
+        pushToCloud(false);
+      });
+
+      document.getElementById('syncPullBtn').addEventListener('click', () => {
+        if (!readSyncInputs()) {
+          showToast('Nhập link https://...firebasedatabase.app và Mã đồng bộ');
+          return;
+        }
+        pullFromCloud({ silent: false, onlyIfNewer: false, autoPushIfEmpty: false });
+      });
+
+      document.getElementById('syncDisconnectBtn').addEventListener('click', () => {
+        openConfirm('Ngắt kết nối đồng bộ?', 'Lịch học trên máy vẫn được giữ nguyên. Chỉ xóa link và mã đồng bộ trên thiết bị này.', () => {
+          syncConfig = { dbUrl: '', syncCode: '', autoSync: true, lastSyncedAt: '' };
+          saveSyncConfig();
+          document.getElementById('syncDbUrl').value = '';
+          document.getElementById('syncCode').value = '';
+          setSyncStatus('idle', 'Đã ngắt kết nối đồng bộ trên máy này.');
+          showToast('Đã ngắt kết nối Firebase');
+        });
+      });
+
+        // Landscape timetable PNG generator (pure offline canvas)
+      let latestPngDataUrl = '';
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const words = String(text || '').split(/\s+/).filter(Boolean);
+        if (!words.length) return [''];
+        const lines = [];
+        let line = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = line + ' ' + words[i];
+          if (ctx.measureText(test).width <= maxWidth) {
+            line = test;
+          } else {
+            lines.push(line);
+            line = words[i];
+          }
+        }
+        lines.push(line);
+        return lines;
+      }
+
+      function buildTimetablePng() {
+        const W = 1920;
+        const padX = 56;
+        const padTop = 52;
+        const padBottom = 46;
+        const headerH = 98;
+        const gap = 14;
+        const colW = (W - padX * 2 - gap * 6) / 7;
+        const colHeaderH = 48;
+        const cardPadX = 14;
+        const cardPadY = 12;
+        const cardGap = 12;
+        const cardInnerW = colW - cardPadX * 2 - 4;
+        const fontFamily = '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+        // Measure dynamic height needed
+        const measureCanvas = document.createElement('canvas');
+        const mctx = measureCanvas.getContext('2d');
+        let maxColBodyH = 480;
+        const colData = DAY_ORDER.map(dayNum => {
+          const sessions = getSessionsForDay(dayNum);
+          let h = 16;
+          const items = sessions.map(s => {
+            mctx.font = '600 18px ' + fontFamily;
+            const subjectLines = wrapCanvasText(mctx, s.subject, cardInnerW);
+            const hasType = !!s.type;
+            const cardH = cardPadY * 2 + 22 + 8 + subjectLines.length * 24 + (hasType ? 26 : 0);
+            h += cardH + cardGap;
+            return { s, subjectLines, cardH };
+          });
+          if (sessions.length) h += 6;
+          if (h > maxColBodyH) maxColBodyH = h;
+          return { dayNum, items };
+        });
+
+        const H = Math.max(960, padTop + headerH + colHeaderH + maxColBodyH + padBottom + 36);
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#f6f7f9';
+        ctx.fillRect(0, 0, W, H);
+
+        // Header title
+        ctx.fillStyle = '#111827';
+        ctx.font = '700 38px ' + fontFamily;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Thời Khóa Biểu Ôn Thi Chuyên', padX, padTop);
+
+        const totalSubjects = getUniqueSubjectsCount();
+        const totalSessions = state.sessions.reduce((a, s) => a + (s.days ? s.days.length : 0), 0);
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '500 20px ' + fontFamily;
+        ctx.fillText(totalSubjects + ' môn học  •  ' + totalSessions + ' buổi mỗi tuần', padX, padTop + 50);
+
+        // Primary exam countdown pill on right
+        const primary = getPrimaryExam();
+        if (primary) {
+          const days = diffDaysFromToday(primary.date);
+          const rightText = days > 0 ? ('Còn ' + days + ' ngày') : (days === 0 ? 'Thi hôm nay' : 'Đã qua');
+          ctx.font = '700 20px ' + fontFamily;
+          const badgeW = Math.max(210, ctx.measureText(primary.name).width * 0.72 + 56, ctx.measureText(rightText).width + 64);
+          const badgeH = 68;
+          const bx = W - padX - badgeW;
+          const by = padTop + 4;
+          drawRoundedRect(ctx, bx, by, badgeW, badgeH, 14);
+          ctx.fillStyle = '#eff6ff';
+          ctx.fill();
+          ctx.strokeStyle = '#bfdbfe';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1d4ed8';
+          ctx.font = '700 23px ' + fontFamily;
+          ctx.textAlign = 'right';
+          ctx.fillText(rightText, W - padX - 20, by + 13);
+
+          ctx.fillStyle = '#3b82f6';
+          ctx.font = '500 15px ' + fontFamily;
+          const shortExam = primary.name.length > 34 ? primary.name.slice(0, 32) + '…' : primary.name;
+          ctx.fillText(shortExam + ' (' + formatVNDate(parseDateKey(primary.date)) + ')', W - padX - 20, by + 43);
+        }
+
+        // Grid wrapper card
+        const gridY = padTop + headerH;
+        const gridH = colHeaderH + maxColBodyH + 16;
+        drawRoundedRect(ctx, padX - 10, gridY - 10, W - padX * 2 + 20, gridH + 20, 18);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Columns
+        colData.forEach((col, i) => {
+          const x = padX + i * (colW + gap);
+          const isWeekend = col.dayNum === 6 || col.dayNum === 0;
+
+          // Day header
+          drawRoundedRect(ctx, x, gridY, colW, colHeaderH, 10);
+          ctx.fillStyle = isWeekend ? '#eff6ff' : '#f1f3f5';
+          ctx.fill();
+
+          ctx.fillStyle = isWeekend ? '#1d4ed8' : '#111827';
+          ctx.font = '700 19px ' + fontFamily;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(DAY_FULL[col.dayNum], x + colW / 2, gridY + colHeaderH / 2 + 1);
+
+          // Session cards
+          let y = gridY + colHeaderH + 14;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+
+          if (!col.items.length) {
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '500 16px ' + fontFamily;
+            ctx.textAlign = 'center';
+            ctx.fillText('Trống', x + colW / 2, y + 18);
+            ctx.textAlign = 'left';
+          } else {
+            col.items.forEach(({ s, subjectLines, cardH }) => {
+              drawRoundedRect(ctx, x, y, colW, cardH, 11);
+              ctx.fillStyle = '#fafafa';
+              ctx.fill();
+              ctx.strokeStyle = '#e5e7eb';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+
+              // Left color bar
+              drawRoundedRect(ctx, x, y, 5.5, cardH, 3);
+              ctx.fillStyle = s.color || COLORS[0];
+              ctx.fill();
+
+              // Time
+              ctx.fillStyle = '#6b7280';
+              ctx.font = '700 15.5px ' + fontFamily;
+              ctx.fillText((s.start || '') + ' – ' + (s.end || ''), x + cardPadX + 4, y + cardPadY);
+
+              // Subject lines
+              ctx.fillStyle = '#111827';
+              ctx.font = '600 18px ' + fontFamily;
+              let ty = y + cardPadY + 26;
+              subjectLines.forEach(line => {
+                ctx.fillText(line, x + cardPadX + 4, ty);
+                ty += 24;
+              });
+
+              // Type pill
+              if (s.type) {
+                const label = TYPE_LABEL[s.type] || 'Môn học';
+                ctx.font = '600 12.5px ' + fontFamily;
+                const tw = ctx.measureText(label).width + 16;
+                drawRoundedRect(ctx, x + cardPadX + 4, ty + 4, tw, 21, 999);
+                ctx.fillStyle = s.type === 'chuyen' ? '#eff6ff' : '#f1f3f5';
+                ctx.fill();
+                ctx.fillStyle = s.type === 'chuyen' ? '#1d4ed8' : '#4b5563';
+                ctx.fillText(label, x + cardPadX + 12, ty + 7.5);
+              }
+
+              y += cardH + cardGap;
+            });
+          }
+        });
+
+        // Footer
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '500 15px ' + fontFamily;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Xuất ngày ' + formatVNDate(new Date()), W - padX, H - 18);
+
+        return canvas.toDataURL('image/png');
+      }
+
+      document.getElementById('exportImageBtn').addEventListener('click', () => {
+        try {
+          latestPngDataUrl = buildTimetablePng();
+          document.getElementById('exportPreviewImg').src = latestPngDataUrl;
+          openModal('exportImageModal');
+        } catch (err) {
+          showToast('Không thể tạo ảnh trên trình duyệt này');
+        }
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', () => {
+        if (!latestPngDataUrl) return;
+        try {
+          const a = document.createElement('a');
+          a.href = latestPngDataUrl;
+          a.download = 'tkb-on-thi-chuyen-' + formatDateKey(new Date()) + '.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('Đã tải ảnh thời khóa biểu .png');
+        } catch (err) {
+          showToast('Bạn hãy nhấn giữ ảnh để lưu về máy');
+        }
+      });
+
       renderAll();
+
+      // Auto pull from cloud on startup if configured
+      if (syncConfig.autoSync && buildSyncEndpoint(syncConfig)) {
+        pullFromCloud({ silent: true, onlyIfNewer: true, autoPushIfEmpty: false });
+      }
     })();
   </script>
 </body>
