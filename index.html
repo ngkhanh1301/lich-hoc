@@ -1397,6 +1397,77 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    .hours-summary-card {
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .hours-summary-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hours-summary-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hours-summary-total {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .hours-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .hours-mini-box {
+      background: var(--subtle-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .hours-mini-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hours-mini-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .duration-inline {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .day-hours-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
   </style>
 </head>
 <body>
@@ -1482,6 +1553,7 @@
       <!-- EXAMS & DATA VIEW -->
       <section class="view" id="view-exams">
         <div class="stats-grid" id="statsGrid"></div>
+        <div id="hoursSummaryExams"></div>
 
         <div class="section-block">
           <div class="section-header">
@@ -2025,6 +2097,66 @@
         return upcoming[0] || state.exams[0] || null;
       }
 
+      function getDurationMinutes(start, end) {
+        if (!start || !end) return 0;
+        const p1 = String(start).split(':').map(Number);
+        const p2 = String(end).split(':').map(Number);
+        if (p1.length < 2 || p2.length < 2 || isNaN(p1[0]) || isNaN(p1[1]) || isNaN(p2[0]) || isNaN(p2[1])) return 0;
+        return Math.max(0, (p2[0] * 60 + p2[1]) - (p1[0] * 60 + p1[1]));
+      }
+
+      function formatDuration(mins) {
+        const total = Math.max(0, Math.round(mins || 0));
+        if (total === 0) return '0p';
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        if (h === 0) return m + 'p';
+        if (m === 0) return h + 'h';
+        return h + 'h' + (m < 10 ? '0' + m : m);
+      }
+
+      function getWeeklyHoursStats() {
+        const byType = { chuyen: 0, coban: 0, tuhoc: 0 };
+        let totalMins = 0;
+        state.sessions.forEach(s => {
+          const dayCount = s.days ? s.days.length : 0;
+          const mins = getDurationMinutes(s.start, s.end) * dayCount;
+          totalMins += mins;
+          if (byType[s.type] !== undefined) {
+            byType[s.type] += mins;
+          } else {
+            byType.coban += mins;
+          }
+        });
+        return { totalMins, byType };
+      }
+
+      function renderHoursSummaryCard(titleText) {
+        const stats = getWeeklyHoursStats();
+        return `
+          <div class="card hours-summary-card">
+            <div class="hours-summary-top">
+              <span class="hours-summary-label">${escapeHtml(titleText)}</span>
+              <span class="hours-summary-total">${formatDuration(stats.totalMins)}/tuần</span>
+            </div>
+            <div class="hours-summary-grid">
+              <div class="hours-mini-box">
+                <div class="hours-mini-value">${formatDuration(stats.byType.chuyen)}</div>
+                <div class="hours-mini-label">${TYPE_LABEL.chuyen}</div>
+              </div>
+              <div class="hours-mini-box">
+                <div class="hours-mini-value">${formatDuration(stats.byType.coban)}</div>
+                <div class="hours-mini-label">${TYPE_LABEL.coban}</div>
+              </div>
+              <div class="hours-mini-box">
+                <div class="hours-mini-value">${formatDuration(stats.byType.tuhoc)}</div>
+                <div class="hours-mini-label">${TYPE_LABEL.tuhoc}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderHeader() {
         const titleEl = document.getElementById('headerTitle');
         const subEl = document.getElementById('headerSub');
@@ -2036,8 +2168,9 @@
           addBtn.style.display = 'inline-flex';
           addText.textContent = 'Thêm môn';
         } else if (activeTab === 'week') {
+          const stats = getWeeklyHoursStats();
           titleEl.textContent = 'Lịch tuần';
-          subEl.textContent = getUniqueSubjectsCount() + ' môn · ' + state.sessions.reduce((a, s) => a + (s.days ? s.days.length : 0), 0) + ' buổi/tuần';
+          subEl.textContent = getUniqueSubjectsCount() + ' môn · ' + state.sessions.reduce((a, s) => a + (s.days ? s.days.length : 0), 0) + ' buổi · ' + formatDuration(stats.totalMins) + '/tuần';
           addBtn.style.display = 'inline-flex';
           addText.textContent = 'Thêm môn';
         } else if (activeTab === 'mistakes') {
@@ -2096,8 +2229,9 @@
         const doneMap = state.completions[selectedDateKey] || {};
         const completedCount = sessions.filter(s => doneMap[s.id]).length;
         const pct = sessions.length ? Math.round((completedCount / sessions.length) * 100) : 0;
+        const dayTotalMins = sessions.reduce((acc, s) => acc + getDurationMinutes(s.start, s.end), 0);
 
-        document.getElementById('progressText').textContent = completedCount + '/' + sessions.length + ' buổi (' + pct + '%)';
+        document.getElementById('progressText').textContent = completedCount + '/' + sessions.length + ' buổi (' + pct + '%)' + (dayTotalMins ? ' · ' + formatDuration(dayTotalMins) : '');
         document.getElementById('progressFill').style.width = pct + '%';
 
         const listEl = document.getElementById('todayList');
@@ -2136,7 +2270,7 @@
                     <span class="tag ${typeClass}">${TYPE_LABEL[s.type] || 'Môn học'}</span>
                   </div>
                   <div class="session-meta">
-                    <span>${escapeHtml(s.start)} – ${escapeHtml(s.end)}</span>
+                    <span>${escapeHtml(s.start)} – ${escapeHtml(s.end)}${getDurationMinutes(s.start, s.end) ? ' · ' + formatDuration(getDurationMinutes(s.start, s.end)) : ''}</span>
                     ${noteForDay && !isExpanded ? '<span style="color:var(--accent);">• Có ghi chú</span>' : ''}
                   </div>
                   ${noteForDay && !isExpanded ? `<div class="session-note-preview">${linkify(noteForDay)}</div>` : ''}
@@ -2191,6 +2325,7 @@
         container.innerHTML = daysToRender.map(dayNum => {
           const sessions = getSessionsForDay(dayNum);
           const isToday = dayNum === todayNum;
+          const dayTotalMins = sessions.reduce((acc, s) => acc + getDurationMinutes(s.start, s.end), 0);
           const itemsHtml = sessions.length
             ? sessions.map(s => {
                 const typeClass = s.type === 'chuyen' ? 'chuyen' : (s.type === 'tuhoc' ? 'tuhoc' : '');
@@ -2204,7 +2339,7 @@
                       <span class="tag ${typeClass}">${TYPE_LABEL[s.type] || 'Môn học'}</span>
                     </div>
                     <div class="session-meta">
-                      <span>${escapeHtml(s.start)} – ${escapeHtml(s.end)}</span>
+                      <span>${escapeHtml(s.start)} – ${escapeHtml(s.end)}${getDurationMinutes(s.start, s.end) ? ' · ' + formatDuration(getDurationMinutes(s.start, s.end)) : ''}</span>
                       <span>· Lặp: ${s.days.map(x => DAY_SHORT[x]).join(', ')}</span>
                     </div>
                     ${s.note ? `<div class="session-note-preview" style="font-size:12.5px;color:var(--text-secondary);">${escapeHtml(s.note)}</div>` : ''}
@@ -2219,6 +2354,7 @@
                 <div class="week-group-title">
                   <span>${DAY_FULL[dayNum]}</span>
                   ${isToday ? '<span class="today-badge">Hôm nay</span>' : ''}
+                  ${dayTotalMins ? `<span class="day-hours-pill">· ${formatDuration(dayTotalMins)}</span>` : ''}
                 </div>
                 <button class="btn btn-ghost btn-sm" type="button" data-action="add-for-day" data-day="${dayNum}">+ Thêm</button>
               </div>
@@ -2248,18 +2384,22 @@
           `;
           return;
         }
-        container.innerHTML = list.map(g => {
+        container.innerHTML = renderHoursSummaryCard('Tổng các môn / tuần') + list.map(g => {
           const s = g.first;
           const totalPerWeek = g.items.reduce((acc, it) => acc + (it.days ? it.days.length : 0), 0);
+          const totalMinsPerWeek = g.items.reduce((acc, it) => acc + getDurationMinutes(it.start, it.end) * (it.days ? it.days.length : 0), 0);
           const typeClass = s.type === 'chuyen' ? 'chuyen' : (s.type === 'tuhoc' ? 'tuhoc' : '');
           const slotRows = g.items
             .sort((a, b) => (a.start || '').localeCompare(b.start || ''))
-            .map(it => `
+            .map(it => {
+              const slotMins = getDurationMinutes(it.start, it.end);
+              return `
               <div class="subject-slot-row">
                 <span class="slot-days-badge">${it.days.map(d => DAY_SHORT[d]).join(', ')}</span>
-                <span style="color:var(--text-secondary);font-weight:600;">${escapeHtml(it.start)} – ${escapeHtml(it.end)}</span>
+                <span style="color:var(--text-secondary);font-weight:600;">${escapeHtml(it.start)} – ${escapeHtml(it.end)}${slotMins ? ' (' + formatDuration(slotMins) + '/buổi)' : ''}</span>
               </div>
-            `).join('');
+            `;
+            }).join('');
           return `
             <div class="card subject-card" data-action="edit-session" data-id="${escapeHtml(s.id)}">
               <div class="session-top-row" style="justify-content:space-between;">
@@ -2270,7 +2410,7 @@
                 <span class="tag ${typeClass}">${TYPE_LABEL[s.type] || 'Môn học'}</span>
               </div>
               <div class="session-meta">
-                <span>${g.items.length} khung giờ · ${totalPerWeek} buổi/tuần</span>
+                <span>${g.items.length} khung giờ · ${totalPerWeek} buổi/tuần · ${formatDuration(totalMinsPerWeek)}/tuần</span>
               </div>
               <div class="subject-slots">${slotRows}</div>
               ${s.note ? `<div class="session-note-preview" style="font-size:12.5px;color:var(--text-secondary);margin-top:8px;">${escapeHtml(s.note)}</div>` : ''}
@@ -2330,6 +2470,11 @@
             <div class="stat-label">Ngày tới thi</div>
           </div>
         `;
+
+        const hoursExamsEl = document.getElementById('hoursSummaryExams');
+        if (hoursExamsEl) {
+          hoursExamsEl.innerHTML = renderHoursSummaryCard('Tổng thời lượng học / tuần');
+        }
 
         const listEl = document.getElementById('examsList');
         const sorted = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
@@ -3198,9 +3343,10 @@
 
         const totalSubjects = getUniqueSubjectsCount();
         const totalSessions = state.sessions.reduce((a, s) => a + (s.days ? s.days.length : 0), 0);
+        const pngStats = getWeeklyHoursStats();
         ctx.fillStyle = '#6b7280';
         ctx.font = '500 20px ' + fontFamily;
-        ctx.fillText(totalSubjects + ' môn học  •  ' + totalSessions + ' buổi mỗi tuần', padX, padTop + 50);
+        ctx.fillText(totalSubjects + ' môn học  •  ' + totalSessions + ' buổi  •  ' + formatDuration(pngStats.totalMins) + '/tuần', padX, padTop + 50);
 
         // Primary exam countdown pill on right
         const primary = getPrimaryExam();
