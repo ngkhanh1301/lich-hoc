@@ -1,14 +1,4 @@
-&lt;div align=&quot;center&quot;&gt;
-  &lt;img src=&quot;./icon-192.png&quot; width=&quot;96&quot; height=&quot;96&quot; alt=&quot;Lịch Ôn Thi Chuyên icon&quot; /&gt;
-  &lt;h1&gt;Lịch Ôn Thi Chuyên&lt;/h1&gt;
-  &lt;p&gt;Ứng dụng PWA tối giản quản lý lịch học, tính số giờ ôn tập, đếm ngược ngày thi, theo dõi điểm thi thử và sổ tay lỗi sai — hoạt động mượt cả khi offline.&lt;/p&gt;
-  &lt;p&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/PWA-Ready-1d4ed8?style=flat-square&quot; alt=&quot;PWA Ready&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Offline-First-16a34a?style=flat-square&quot; alt=&quot;Offline First&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Dark%20Mode-Supported-0f172a?style=flat-square&quot; alt=&quot;Dark Mode&quot; /&gt;
-    &lt;img src=&quot;https://img.shields.io/badge/Dependencies-Zero-6b7280?style=flat-square&quot; alt=&quot;Zero Dependencies&quot; /&gt;
-  &lt;/p&gt;
-&lt;/div&gt;
+
 
 ---
 
