@@ -29,6 +29,37 @@
       --radius: 14px;
       --radius-sm: 10px;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --header-bg: rgba(246, 247, 249, 0.92);
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --done-bg: #fafafa;
+      --done-border: #eceef1;
+      --subtle-bg: #fafafa;
+      --chart-grid: #eef0f3;
+      --chart-text: #374151;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-muted: #283548;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --header-bg: rgba(15, 23, 42, 0.92);
+      --nav-bg: rgba(30, 41, 59, 0.96);
+      --done-bg: #172033;
+      --done-border: #25324a;
+      --subtle-bg: #182235;
+      --chart-grid: #334155;
+      --chart-text: #cbd5e1;
     }
 
     * {
@@ -65,11 +96,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(246, 247, 249, 0.92);
+      background: var(--header-bg);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       padding: 14px 16px 10px;
-      border-bottom: 1px solid rgba(229, 231, 235, 0.65);
+      border-bottom: 1px solid var(--border);
     }
 
     .header-row {
@@ -119,7 +150,7 @@
     }
 
     .btn-primary:hover {
-      background: #1f2937;
+      background: #334155;
     }
 
     .btn-accent {
@@ -144,7 +175,7 @@
     .btn-danger {
       background: var(--danger-soft);
       color: var(--danger);
-      border-color: #fecaca;
+      border-color: rgba(220, 38, 38, 0.35);
     }
 
     .btn-ghost {
@@ -342,8 +373,8 @@
     }
 
     .session-card.done {
-      background: #fafafa;
-      border-color: #eceef1;
+      background: var(--done-bg);
+      border-color: var(--done-border);
     }
 
     .session-main {
@@ -356,8 +387,8 @@
       width: 24px;
       height: 24px;
       border-radius: 7px;
-      border: 1.8px solid #cbd5e1;
-      background: #fff;
+      border: 1.8px solid var(--text-muted);
+      background: var(--surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -421,8 +452,8 @@
     }
 
     .tag.tuhoc {
-      background: #f3f4f6;
-      color: #4b5563;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
     }
 
     .session-meta {
@@ -438,7 +469,7 @@
     .session-note-preview {
       margin-top: 6px;
       font-size: 13px;
-      color: #4b5563;
+      color: var(--text-secondary);
       white-space: pre-wrap;
       word-break: break-word;
     }
@@ -452,7 +483,7 @@
     .session-details {
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid #f1f3f5;
+      border-top: 1px solid var(--border);
       display: none;
     }
 
@@ -607,7 +638,7 @@
       height: auto;
       border-radius: 8px;
       display: block;
-      border: 1px solid #e5e7eb;
+      border: 1px solid var(--border);
     }
 
     /* Weekly timetable grid */
@@ -655,7 +686,7 @@
     }
 
     .tt-block {
-      background: #fafafa;
+      background: var(--subtle-bg);
       border: 1px solid var(--border);
       border-left: 3.5px solid var(--accent);
       border-radius: 8px;
@@ -665,7 +696,7 @@
     }
 
     .tt-block:hover {
-      background: #f3f4f6;
+      background: var(--surface-muted);
     }
 
     .tt-time {
@@ -722,7 +753,7 @@
       gap: 6px;
       margin-top: 9px;
       padding-top: 9px;
-      border-top: 1px solid #f1f3f5;
+      border-top: 1px solid var(--border);
     }
 
     .subject-slot-row {
@@ -730,7 +761,7 @@
       align-items: center;
       justify-content: space-between;
       font-size: 13px;
-      color: #374151;
+      color: var(--text);
       background: var(--bg);
       padding: 6px 10px;
       border-radius: 8px;
@@ -751,7 +782,7 @@
 
     .slot-editor {
       border: 1px solid var(--border);
-      background: #fafafa;
+      background: var(--subtle-bg);
       border-radius: 12px;
       padding: 10px;
     }
@@ -833,7 +864,7 @@
       gap: 8px;
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid #f1f3f5;
+      border-top: 1px solid var(--border);
       text-align: center;
     }
 
@@ -881,6 +912,78 @@
       padding: 5px 10px;
       border-radius: 9px;
       min-width: 60px;
+    }
+
+    :root[data-theme="dark"] .btn-primary {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    :root[data-theme="dark"] .btn-primary:hover {
+      background: #e2e8f0;
+    }
+
+    :root[data-theme="dark"] .day-pill.active,
+    :root[data-theme="dark"] .weekday-chip.selected {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #f1f5f9;
+    }
+
+    :root[data-theme="dark"] .toast {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Mistakes notebook */
+    .mistake-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .mistake-card.resolved {
+      background: var(--done-bg);
+      border-color: var(--done-border);
+      opacity: 0.85;
+    }
+
+    .mistake-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .mistake-card.resolved .mistake-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .mistake-fix {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 7px 9px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .mistake-fix a {
+      color: var(--accent);
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     /* Cloud sync */
@@ -943,7 +1046,7 @@
       gap: 8px;
       flex-wrap: wrap;
       padding-top: 4px;
-      border-top: 1px solid #f1f3f5;
+      border-top: 1px solid var(--border);
     }
 
     /* Section blocks (Exam & Data view) */
@@ -1074,7 +1177,7 @@
       left: 0;
       right: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.96);
+      background: var(--nav-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
@@ -1085,7 +1188,7 @@
       max-width: 560px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       height: 62px;
     }
 
@@ -1172,7 +1275,7 @@
       display: block;
       font-size: 12.5px;
       font-weight: 600;
-      color: #374151;
+      color: var(--text);
       margin-bottom: 5px;
     }
 
@@ -1304,10 +1407,16 @@
           <h1 class="header-title" id="headerTitle">Hôm nay</h1>
           <div class="header-sub" id="headerSub">Lịch ôn thi chuyên</div>
         </div>
-        <button class="btn btn-primary btn-sm" id="headerAddBtn" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Thêm môn
-        </button>
+        <div class="header-actions">
+          <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối">
+            <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button class="btn btn-primary btn-sm" id="headerAddBtn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="headerAddText">Thêm môn</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1357,6 +1466,17 @@
         </div>
         <div class="day-pills" id="weekFilterPills" style="display:flex;"></div>
         <div id="weekScheduleContainer"></div>
+      </section>
+
+      <!-- MISTAKES VIEW -->
+      <section class="view" id="view-mistakes">
+        <div class="segmented" role="tablist" aria-label="Lọc trạng thái lỗi sai">
+          <button class="seg-btn active" type="button" data-mistake-status="open">Cần ôn lại</button>
+          <button class="seg-btn" type="button" data-mistake-status="all">Tất cả</button>
+          <button class="seg-btn" type="button" data-mistake-status="resolved">Đã khắc phục</button>
+        </div>
+        <div class="day-pills" id="mistakeFilterPills" style="display:none;margin-bottom:10px;"></div>
+        <div class="session-list" id="mistakesList"></div>
       </section>
 
       <!-- EXAMS & DATA VIEW -->
@@ -1445,9 +1565,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
           <span>Tuần</span>
         </button>
+        <button class="nav-btn" data-tab="mistakes" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>Lỗi sai</span>
+        </button>
         <button class="nav-btn" data-tab="exams" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span>Kỳ thi & Lưu</span>
+          <span>Kỳ thi</span>
         </button>
       </div>
     </nav>
@@ -1575,6 +1699,45 @@
     </div>
   </div>
 
+  <!-- Mistake Modal -->
+  <div class="modal-backdrop" id="mistakeModal" role="dialog" aria-modal="true" aria-labelledby="mistakeModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="mistakeModalTitle">Ghi lỗi sai mới</h3>
+        <button class="icon-btn plain" type="button" data-close-modal="mistakeModal" aria-label="Đóng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="mistakeForm">
+        <input type="hidden" id="mistakeId" />
+        <div class="form-group">
+          <label class="form-label" for="mistakeSubject">Môn học</label>
+          <input class="form-input" id="mistakeSubject" type="text" list="mistakeSubjectSuggestions" placeholder="VD: Toán chuyên, Vật lý, Ngữ văn..." required />
+          <datalist id="mistakeSubjectSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mistakeTitle">Dạng câu / Lỗi sai gặp phải</label>
+          <input class="form-input" id="mistakeTitle" type="text" placeholder="VD: Quên điều kiện xác định trước khi bình phương" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="mistakeFix">Cách tránh sai / ghi chú / link đề</label>
+          <textarea class="form-textarea" id="mistakeFix" placeholder="Ghi ngắn gọn mẹo tránh bẫy hoặc dán link ảnh/tài liệu..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="mistakeResolved" />
+            <span>Đã khắc phục lỗi này</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-danger" id="deleteMistakeBtn" type="button" style="display:none;flex:0.6;">Xóa</button>
+          <button class="btn btn-secondary" type="button" data-close-modal="mistakeModal">Hủy</button>
+          <button class="btn btn-primary" type="submit">Lưu lỗi sai</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Confirm Modal -->
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
     <div class="modal-sheet">
@@ -1615,6 +1778,7 @@
     (function () {
       const STORAGE_KEY = 'lich_on_thi_chuyen_v1';
       const SYNC_KEY = 'lich_on_thi_chuyen_sync_v1';
+      const THEME_KEY = 'lich_on_thi_chuyen_theme_v1';
       const COLORS = ['#1d4ed8', '#0f766e', '#7c3aed', '#d97706', '#dc2626', '#475569'];
       // Day index: 1=T2 ... 6=T7, 0=CN (standard JS getDay())
       const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -1758,6 +1922,7 @@
           completions: {},
           dailyNotes: {},
           mockScores: [],
+          mistakes: [],
           updatedAt: new Date().toISOString()
         };
       }
@@ -1773,6 +1938,7 @@
           parsed.completions = parsed.completions || {};
           parsed.dailyNotes = parsed.dailyNotes || {};
           parsed.mockScores = Array.isArray(parsed.mockScores) ? parsed.mockScores : [];
+          parsed.mistakes = Array.isArray(parsed.mistakes) ? parsed.mistakes : [];
           return parsed;
         } catch (err) {
           return getDefaultData();
@@ -1800,6 +1966,8 @@
       let weekViewMode = 'list'; // 'list' | 'subject'
       let weekFilter = 'all'; // 'all' or day number
       let scoreFilter = 'all'; // 'all' or subject name
+      let mistakeFilter = 'all'; // 'all' or subject name
+      let mistakeStatus = 'open'; // 'open' | 'all' | 'resolved'
       let expandedSessionIds = {};
       let selectedColor = COLORS[0];
       let modalSlots = [];
@@ -1861,17 +2029,27 @@
         const titleEl = document.getElementById('headerTitle');
         const subEl = document.getElementById('headerSub');
         const addBtn = document.getElementById('headerAddBtn');
+        const addText = document.getElementById('headerAddText');
         if (activeTab === 'today') {
           titleEl.textContent = 'Hôm nay';
           subEl.textContent = 'Lịch ôn thi chuyên';
           addBtn.style.display = 'inline-flex';
+          addText.textContent = 'Thêm môn';
         } else if (activeTab === 'week') {
           titleEl.textContent = 'Lịch tuần';
           subEl.textContent = getUniqueSubjectsCount() + ' môn · ' + state.sessions.reduce((a, s) => a + (s.days ? s.days.length : 0), 0) + ' buổi/tuần';
           addBtn.style.display = 'inline-flex';
+          addText.textContent = 'Thêm môn';
+        } else if (activeTab === 'mistakes') {
+          const all = Array.isArray(state.mistakes) ? state.mistakes : [];
+          const openCount = all.filter(m => !m.resolved).length;
+          titleEl.textContent = 'Sổ tay lỗi sai';
+          subEl.textContent = openCount + ' lỗi cần ôn lại · ' + all.length + ' tổng cộng';
+          addBtn.style.display = 'inline-flex';
+          addText.textContent = 'Ghi lỗi';
         } else {
           titleEl.textContent = 'Kỳ thi & Lưu';
-          subEl.textContent = 'Đếm ngược và sao lưu file';
+          subEl.textContent = 'Đếm ngược, điểm số và sao lưu';
           addBtn.style.display = 'none';
         }
       }
@@ -2184,6 +2362,7 @@
         renderHeader();
         if (activeTab === 'today') renderTodayView();
         if (activeTab === 'week') renderWeekView();
+        if (activeTab === 'mistakes' && typeof renderMistakesView === 'function') renderMistakesView();
         if (activeTab === 'exams') renderExamsView();
       }
 
@@ -2312,7 +2491,13 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      document.getElementById('headerAddBtn').addEventListener('click', () => openSessionModal(null));
+      document.getElementById('headerAddBtn').addEventListener('click', () => {
+        if (activeTab === 'mistakes') {
+          openMistakeModal(null);
+        } else {
+          openSessionModal(null);
+        }
+      });
       document.getElementById('addExamBtn').addEventListener('click', () => openExamModal(null));
 
       document.getElementById('prevDayBtn').addEventListener('click', () => {
@@ -2626,6 +2811,7 @@
               completions: parsed.completions || {},
               dailyNotes: parsed.dailyNotes || {},
               mockScores: Array.isArray(parsed.mockScores) ? parsed.mockScores : [],
+              mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
               updatedAt: new Date().toISOString()
             };
             saveState();
@@ -2851,6 +3037,7 @@
             completions: cloudData.completions || {},
             dailyNotes: cloudData.dailyNotes || {},
             mockScores: Array.isArray(cloudData.mockScores) ? cloudData.mockScores : [],
+            mistakes: Array.isArray(cloudData.mistakes) ? cloudData.mistakes : [],
             updatedAt: cloudData.updatedAt || new Date().toISOString()
           };
           saveState(true);
@@ -3220,7 +3407,7 @@
         const yTicks = [0, scaleMax * 0.25, scaleMax * 0.5, scaleMax * 0.75, scaleMax];
         const gridLines = yTicks.map(v => {
           const y = padT + plotH - (v / scaleMax) * plotH;
-          return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#eef0f3" stroke-width="1" />' +
+          return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--chart-grid)" stroke-width="1" />' +
                  '<text x="' + (padL - 7) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="10" fill="#9ca3af" text-anchor="end">' + formatScoreNum(v) + '</text>';
         }).join('');
 
@@ -3252,10 +3439,10 @@
             svgPaths += '<path d="' + dAttr + '" fill="none" stroke="' + escapeHtml(color) + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />';
           }
           coords.forEach(c => {
-            svgPaths += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.2" fill="#ffffff" stroke="' + escapeHtml(color) + '" stroke-width="2.2" />';
+            svgPaths += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.2" fill="var(--surface)" stroke="' + escapeHtml(color) + '" stroke-width="2.2" />';
             if (isSingle || pts.length <= 5) {
               const lbl = formatScoreNum(useRawScale ? c.p.score : c.val);
-              svgPaths += '<text x="' + c.x.toFixed(1) + '" y="' + (c.y - 8).toFixed(1) + '" font-size="10" font-weight="700" fill="#374151" text-anchor="middle">' + lbl + '</text>';
+              svgPaths += '<text x="' + c.x.toFixed(1) + '" y="' + (c.y - 8).toFixed(1) + '" font-size="10" font-weight="700" fill="var(--chart-text)" text-anchor="middle">' + lbl + '</text>';
             }
           });
 
@@ -3458,6 +3645,250 @@
           closeModal('scoreModal');
           renderScoresSection();
           showToast('Đã xóa điểm thi thử');
+        });
+      });
+
+      // Dark mode toggle (stored per device)
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        if (isDark) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        const moon = document.getElementById('themeIconMoon');
+        const sun = document.getElementById('themeIconSun');
+        if (moon && sun) {
+          moon.style.display = isDark ? 'none' : 'block';
+          sun.style.display = isDark ? 'block' : 'none';
+        }
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', isDark ? '#0f172a' : '#1d4ed8');
+        }
+      }
+
+      let currentTheme = 'light';
+      try {
+        currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+      } catch (err) {
+        currentTheme = 'light';
+      }
+      applyTheme(currentTheme);
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        applyTheme(currentTheme);
+        try {
+          localStorage.setItem(THEME_KEY, currentTheme);
+        } catch (err) {}
+      });
+
+      // Mistakes notebook logic
+      function getMistakeSubjects() {
+        const set = new Set();
+        (state.mistakes || []).forEach(m => {
+          if (m.subject) set.add(m.subject.trim());
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+      }
+
+      function populateMistakeSuggestions() {
+        const dl = document.getElementById('mistakeSubjectSuggestions');
+        if (!dl) return;
+        const set = new Set();
+        state.sessions.forEach(s => { if (s.subject) set.add(s.subject.trim()); });
+        (state.mockScores || []).forEach(sc => { if (sc.subject) set.add(sc.subject.trim()); });
+        (state.mistakes || []).forEach(m => { if (m.subject) set.add(m.subject.trim()); });
+        dl.innerHTML = Array.from(set).sort((a, b) => a.localeCompare(b, 'vi')).map(name =>
+          '<option value="' + escapeHtml(name) + '"></option>'
+        ).join('');
+      }
+
+      function renderMistakesView() {
+        state.mistakes = Array.isArray(state.mistakes) ? state.mistakes : [];
+        document.querySelectorAll('[data-mistake-status]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mistakeStatus === mistakeStatus);
+        });
+
+        const subjects = getMistakeSubjects();
+        if (mistakeFilter !== 'all' && !subjects.includes(mistakeFilter)) {
+          mistakeFilter = 'all';
+        }
+        const pillsEl = document.getElementById('mistakeFilterPills');
+        if (subjects.length > 0) {
+          pillsEl.style.display = 'flex';
+          const items = [{ key: 'all', label: 'Tất cả môn' }].concat(subjects.map(s => ({ key: s, label: s })));
+          pillsEl.innerHTML = items.map(it =>
+            '<button class="day-pill ' + (mistakeFilter === it.key ? 'active' : '') + '" type="button" data-mistake-filter="' + escapeHtml(it.key) + '">' + escapeHtml(it.label) + '</button>'
+          ).join('');
+        } else {
+          pillsEl.style.display = 'none';
+          pillsEl.innerHTML = '';
+        }
+
+        const filtered = state.mistakes.filter(m => {
+          if (mistakeFilter !== 'all' && (m.subject || '').trim() !== mistakeFilter) return false;
+          if (mistakeStatus === 'open' && m.resolved) return false;
+          if (mistakeStatus === 'resolved' && !m.resolved) return false;
+          return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const colorMap = getSubjectColorMap();
+        const listEl = document.getElementById('mistakesList');
+        if (!filtered.length) {
+          const emptyMsg = state.mistakes.length === 0
+            ? 'Ghi lại những lỗi sai hoặc bẫy đề sau mỗi lần chữa bài để ôn lại trước khi thi.'
+            : (mistakeStatus === 'open'
+                ? 'Không còn lỗi sai nào đang mở ở bộ lọc này. Rất tốt!'
+                : 'Không có mục nào khớp với bộ lọc hiện tại.');
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <div style="font-weight:700;font-size:15px;">${state.mistakes.length === 0 ? 'Chưa có ghi chép lỗi sai' : 'Danh sách trống'}</div>
+              <p>${emptyMsg}</p>
+              <button class="btn btn-primary btn-sm" type="button" id="emptyMistakeAddBtn">+ Ghi lỗi sai</button>
+            </div>
+          `;
+          document.getElementById('emptyMistakeAddBtn').addEventListener('click', () => openMistakeModal(null));
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(m => {
+          const color = colorMap[(m.subject || '').trim()] || COLORS[0];
+          const checkSvg = m.resolved
+            ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>'
+            : '';
+          return `
+            <div class="mistake-card ${m.resolved ? 'resolved' : ''}">
+              <div class="session-main">
+                <button class="check-btn ${m.resolved ? 'checked' : ''}" type="button" data-action="toggle-mistake" data-id="${escapeHtml(m.id)}" aria-label="Đánh dấu đã khắc phục">
+                  ${checkSvg}
+                </button>
+                <div class="session-body" data-action="edit-mistake" data-id="${escapeHtml(m.id)}">
+                  <div class="session-top-row" style="margin-bottom:3px;">
+                    <span class="color-dot" style="background:${escapeHtml(color)};"></span>
+                    <span class="tag">${escapeHtml(m.subject)}</span>
+                    <span style="font-size:11.5px;color:var(--text-muted);">${m.date ? formatVNDate(parseDateKey(m.date)) : ''}</span>
+                  </div>
+                  <div class="mistake-title">${escapeHtml(m.title)}</div>
+                  ${m.fix ? '<div class="mistake-fix">' + linkify(m.fix) + '</div>' : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openMistakeModal(mistakeId) {
+        const form = document.getElementById('mistakeForm');
+        form.reset();
+        populateMistakeSuggestions();
+        const delBtn = document.getElementById('deleteMistakeBtn');
+        if (mistakeId) {
+          const m = (state.mistakes || []).find(x => x.id === mistakeId);
+          if (!m) return;
+          document.getElementById('mistakeModalTitle').textContent = 'Sửa lỗi sai';
+          document.getElementById('mistakeId').value = m.id;
+          document.getElementById('mistakeSubject').value = m.subject;
+          document.getElementById('mistakeTitle').value = m.title;
+          document.getElementById('mistakeFix').value = m.fix || '';
+          document.getElementById('mistakeResolved').checked = !!m.resolved;
+          delBtn.style.display = 'inline-flex';
+        } else {
+          document.getElementById('mistakeModalTitle').textContent = 'Ghi lỗi sai mới';
+          document.getElementById('mistakeId').value = '';
+          if (mistakeFilter !== 'all') {
+            document.getElementById('mistakeSubject').value = mistakeFilter;
+          }
+          document.getElementById('mistakeResolved').checked = false;
+          delBtn.style.display = 'none';
+        }
+        openModal('mistakeModal');
+      }
+
+      document.querySelectorAll('[data-mistake-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mistakeStatus = btn.dataset.mistakeStatus;
+          renderMistakesView();
+        });
+      });
+
+      document.getElementById('mistakeFilterPills').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-mistake-filter]');
+        if (!pill) return;
+        mistakeFilter = pill.dataset.mistakeFilter;
+        renderMistakesView();
+      });
+
+      document.getElementById('mistakesList').addEventListener('click', (e) => {
+        if (e.target.tagName === 'A') return;
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'toggle-mistake') {
+          const item = (state.mistakes || []).find(x => x.id === id);
+          if (!item) return;
+          item.resolved = !item.resolved;
+          saveState();
+          renderHeader();
+          renderMistakesView();
+          showToast(item.resolved ? 'Đã đánh dấu khắc phục' : 'Đã chuyển lại cần ôn');
+        } else if (action === 'edit-mistake') {
+          openMistakeModal(id);
+        }
+      });
+
+      document.getElementById('mistakeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('mistakeId').value;
+        const subject = document.getElementById('mistakeSubject').value.trim();
+        const title = document.getElementById('mistakeTitle').value.trim();
+        const fix = document.getElementById('mistakeFix').value.trim();
+        const resolved = document.getElementById('mistakeResolved').checked;
+        if (!subject || !title) return;
+
+        state.mistakes = Array.isArray(state.mistakes) ? state.mistakes : [];
+        if (id) {
+          const idx = state.mistakes.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            state.mistakes[idx] = {
+              id,
+              subject,
+              title,
+              fix,
+              resolved,
+              date: state.mistakes[idx].date || formatDateKey(new Date())
+            };
+          }
+          showToast('Đã cập nhật lỗi sai');
+        } else {
+          state.mistakes.push({
+            id: createId('mk'),
+            subject,
+            title,
+            fix,
+            resolved,
+            date: formatDateKey(new Date())
+          });
+          showToast('Đã ghi vào sổ tay lỗi sai');
+        }
+        saveState();
+        closeModal('mistakeModal');
+        renderHeader();
+        renderMistakesView();
+      });
+
+      document.getElementById('deleteMistakeBtn').addEventListener('click', () => {
+        const id = document.getElementById('mistakeId').value;
+        if (!id) return;
+        openConfirm('Xóa ghi chép lỗi sai?', 'Mục này sẽ bị xóa khỏi sổ tay lỗi sai.', () => {
+          state.mistakes = (state.mistakes || []).filter(x => x.id !== id);
+          saveState();
+          closeModal('mistakeModal');
+          renderHeader();
+          renderMistakesView();
+          showToast('Đã xóa ghi chép');
         });
       });
 
