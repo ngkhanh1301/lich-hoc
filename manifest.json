@@ -1,0 +1,26 @@
+{
+  "name": "Lịch Ôn Thi Chuyên",
+  "short_name": "Lịch học",
+  "description": "Ứng dụng tối giản quản lý lịch ôn thi chuyên, đếm ngược ngày thi và biểu đồ điểm thi thử.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f9",
+  "theme_color": "#1d4ed8",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

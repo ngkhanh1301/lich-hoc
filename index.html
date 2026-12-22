@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#f8fafc" />
+  <meta name="theme-color" content="#1d4ed8" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Lịch Học</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Lịch Ôn Thi Chuyên</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -796,6 +799,90 @@
       font-size: 13.5px;
     }
 
+    /* Mock scores */
+    .score-chart-card {
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+
+    .score-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .score-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .score-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .score-mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f3f5;
+      text-align: center;
+    }
+
+    .score-mini-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .score-mini-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .score-delta-up {
+      color: var(--success);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .score-delta-down {
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .score-item {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .score-value-pill {
+      text-align: right;
+      flex-shrink: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--surface-muted);
+      padding: 5px 10px;
+      border-radius: 9px;
+      min-width: 60px;
+    }
+
     /* Cloud sync */
     .sync-card {
       padding: 14px;
@@ -1286,6 +1373,16 @@
 
         <div class="section-block">
           <div class="section-header">
+            <h2 class="section-title">Điểm thi thử</h2>
+            <button class="btn btn-secondary btn-sm" id="addScoreBtn" type="button">+ Ghi điểm</button>
+          </div>
+          <div class="day-pills" id="scoreFilterPills" style="display:none;margin-bottom:10px;"></div>
+          <div id="scoreChartSlot"></div>
+          <div id="scoresList"></div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-header">
             <h2 class="section-title">Đồng bộ đám mây (Firebase)</h2>
             <span class="sync-badge" id="syncStatusBadge">Chưa bật</span>
           </div>
@@ -1430,6 +1527,49 @@
           <button class="btn btn-danger" id="deleteExamBtn" type="button" style="display:none;flex:0.6;">Xóa</button>
           <button class="btn btn-secondary" type="button" data-close-modal="examModal">Hủy</button>
           <button class="btn btn-primary" type="submit">Lưu mốc</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Score Modal -->
+  <div class="modal-backdrop" id="scoreModal" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="scoreModalTitle">Ghi điểm thi thử</h3>
+        <button class="icon-btn plain" type="button" data-close-modal="scoreModal" aria-label="Đóng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="scoreForm">
+        <input type="hidden" id="scoreId" />
+        <div class="form-group">
+          <label class="form-label" for="scoreSubject">Môn thi</label>
+          <input class="form-input" id="scoreSubject" type="text" list="scoreSubjectSuggestions" placeholder="VD: Toán chuyên, Ngữ văn, Tiếng Anh..." required />
+          <datalist id="scoreSubjectSuggestions"></datalist>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="scoreValue">Điểm đạt được</label>
+            <input class="form-input" id="scoreValue" type="number" step="0.05" min="0" placeholder="7.5" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="scoreMax">Thang điểm</label>
+            <input class="form-input" id="scoreMax" type="number" step="0.5" min="1" value="10" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scoreDate">Ngày thi / làm đề</label>
+          <input class="form-input" id="scoreDate" type="date" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="scoreNote">Ghi chú (tùy chọn)</label>
+          <input class="form-input" id="scoreNote" type="text" placeholder="VD: Đề thi thử lần 2, sai câu hình cuối" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-danger" id="deleteScoreBtn" type="button" style="display:none;flex:0.6;">Xóa</button>
+          <button class="btn btn-secondary" type="button" data-close-modal="scoreModal">Hủy</button>
+          <button class="btn btn-primary" type="submit">Lưu điểm</button>
         </div>
       </form>
     </div>
@@ -1617,6 +1757,7 @@
           ],
           completions: {},
           dailyNotes: {},
+          mockScores: [],
           updatedAt: new Date().toISOString()
         };
       }
@@ -1631,6 +1772,7 @@
           }
           parsed.completions = parsed.completions || {};
           parsed.dailyNotes = parsed.dailyNotes || {};
+          parsed.mockScores = Array.isArray(parsed.mockScores) ? parsed.mockScores : [];
           return parsed;
         } catch (err) {
           return getDefaultData();
@@ -1657,6 +1799,7 @@
       let selectedDateKey = formatDateKey(new Date());
       let weekViewMode = 'list'; // 'list' | 'subject'
       let weekFilter = 'all'; // 'all' or day number
+      let scoreFilter = 'all'; // 'all' or subject name
       let expandedSessionIds = {};
       let selectedColor = COLORS[0];
       let modalSlots = [];
@@ -2033,6 +2176,7 @@
           }).join('');
         }
         updateLastSavedLabel();
+        if (typeof renderScoresSection === 'function') renderScoresSection();
         if (typeof renderSyncUI === 'function') renderSyncUI();
       }
 
@@ -2481,6 +2625,7 @@
               exams: parsed.exams,
               completions: parsed.completions || {},
               dailyNotes: parsed.dailyNotes || {},
+              mockScores: Array.isArray(parsed.mockScores) ? parsed.mockScores : [],
               updatedAt: new Date().toISOString()
             };
             saveState();
@@ -2705,6 +2850,7 @@
             exams: cloudData.exams,
             completions: cloudData.completions || {},
             dailyNotes: cloudData.dailyNotes || {},
+            mockScores: Array.isArray(cloudData.mockScores) ? cloudData.mockScores : [],
             updatedAt: cloudData.updatedAt || new Date().toISOString()
           };
           saveState(true);
@@ -3014,11 +3160,323 @@
         }
       });
 
+      // Mock exam score log & inline SVG trend chart
+      function getScoreSubjects() {
+        const set = new Set();
+        (state.mockScores || []).forEach(sc => {
+          if (sc.subject) set.add(sc.subject.trim());
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+      }
+
+      function getSubjectColorMap() {
+        const map = {};
+        state.sessions.forEach(s => {
+          if (s.subject && !map[s.subject.trim()]) {
+            map[s.subject.trim()] = s.color || COLORS[0];
+          }
+        });
+        const subjects = getScoreSubjects();
+        subjects.forEach((subj, i) => {
+          if (!map[subj]) map[subj] = COLORS[i % COLORS.length];
+        });
+        return map;
+      }
+
+      function formatScoreNum(n) {
+        const val = Number(n);
+        if (isNaN(val)) return '0';
+        return Number.isInteger(val) ? String(val) : val.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function renderScoreChart(filtered, subjects, colorMap) {
+        const slot = document.getElementById('scoreChartSlot');
+        if (!filtered.length) {
+          slot.innerHTML = '';
+          return;
+        }
+
+        const isSingle = scoreFilter !== 'all';
+        const sortedAsc = [...filtered].sort((a, b) => a.date.localeCompare(b.date));
+        const W = 460;
+        const H = 190;
+        const padL = 34;
+        const padR = 16;
+        const padT = 18;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        // Normalize to 0..10 when mixing scales, or use the subject's maxScore if uniform
+        const uniqueMax = new Set(sortedAsc.map(x => Number(x.maxScore) || 10));
+        const useRawScale = isSingle && uniqueMax.size === 1;
+        const scaleMax = useRawScale ? Number([...uniqueMax][0]) : 10;
+        const getVal = (item) => {
+          const raw = Number(item.score) || 0;
+          const max = Number(item.maxScore) || 10;
+          return useRawScale ? raw : (raw / max) * 10;
+        };
+
+        const yTicks = [0, scaleMax * 0.25, scaleMax * 0.5, scaleMax * 0.75, scaleMax];
+        const gridLines = yTicks.map(v => {
+          const y = padT + plotH - (v / scaleMax) * plotH;
+          return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#eef0f3" stroke-width="1" />' +
+                 '<text x="' + (padL - 7) + '" y="' + (y + 3.5).toFixed(1) + '" font-size="10" fill="#9ca3af" text-anchor="end">' + formatScoreNum(v) + '</text>';
+        }).join('');
+
+        // Group points by subject
+        const seriesNames = isSingle ? [scoreFilter] : subjects;
+        const allDates = sortedAsc.map(x => x.date);
+        const minDateMs = parseDateKey(allDates[0]).getTime();
+        const maxDateMs = parseDateKey(allDates[allDates.length - 1]).getTime();
+        const spanMs = maxDateMs - minDateMs;
+
+        let svgPaths = '';
+        let legendHtml = '';
+
+        seriesNames.forEach((subj, sIdx) => {
+          const pts = sortedAsc.filter(x => x.subject.trim() === subj);
+          if (!pts.length) return;
+          const color = colorMap[subj] || COLORS[sIdx % COLORS.length];
+          const coords = pts.map((p, idx) => {
+            const x = spanMs > 0
+              ? padL + ((parseDateKey(p.date).getTime() - minDateMs) / spanMs) * plotW
+              : (pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW);
+            const val = Math.max(0, Math.min(scaleMax, getVal(p)));
+            const y = padT + plotH - (val / scaleMax) * plotH;
+            return { x, y, p, val };
+          });
+
+          if (coords.length >= 2) {
+            const dAttr = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
+            svgPaths += '<path d="' + dAttr + '" fill="none" stroke="' + escapeHtml(color) + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />';
+          }
+          coords.forEach(c => {
+            svgPaths += '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.2" fill="#ffffff" stroke="' + escapeHtml(color) + '" stroke-width="2.2" />';
+            if (isSingle || pts.length <= 5) {
+              const lbl = formatScoreNum(useRawScale ? c.p.score : c.val);
+              svgPaths += '<text x="' + c.x.toFixed(1) + '" y="' + (c.y - 8).toFixed(1) + '" font-size="10" font-weight="700" fill="#374151" text-anchor="middle">' + lbl + '</text>';
+            }
+          });
+
+          if (!isSingle) {
+            legendHtml += '<span class="score-legend-item"><span class="color-dot" style="background:' + escapeHtml(color) + ';"></span>' + escapeHtml(subj) + '</span>';
+          }
+        });
+
+        // First & last date labels on X axis
+        const firstLbl = formatVNDate(parseDateKey(allDates[0])).slice(0, 5);
+        const lastLbl = formatVNDate(parseDateKey(allDates[allDates.length - 1])).slice(0, 5);
+        let xLabels = '<text x="' + padL + '" y="' + (H - 8) + '" font-size="10" fill="#9ca3af" text-anchor="start">' + firstLbl + '</text>';
+        if (lastLbl !== firstLbl) {
+          xLabels += '<text x="' + (W - padR) + '" y="' + (H - 8) + '" font-size="10" fill="#9ca3af" text-anchor="end">' + lastLbl + '</text>';
+        }
+
+        // Stats (normalized to scaleMax)
+        const vals = sortedAsc.map(getVal);
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const maxV = Math.max(...vals);
+        const latestV = vals[vals.length - 1];
+        let deltaHtml = '';
+        if (isSingle && vals.length >= 2) {
+          const diff = latestV - vals[vals.length - 2];
+          if (Math.abs(diff) >= 0.01) {
+            const cls = diff > 0 ? 'score-delta-up' : 'score-delta-down';
+            const sign = diff > 0 ? '+' : '';
+            deltaHtml = ' <span class="' + cls + '">(' + sign + formatScoreNum(diff) + ')</span>';
+          }
+        }
+
+        const scaleNote = !useRawScale ? '<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Quy đổi về thang 10 để so sánh chung</div>' : '';
+
+        slot.innerHTML = `
+          <div class="card score-chart-card">
+            ${scaleNote}
+            <svg class="score-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ điểm thi thử">
+              ${gridLines}
+              ${svgPaths}
+              ${xLabels}
+            </svg>
+            ${legendHtml ? '<div class="score-legend">' + legendHtml + '</div>' : ''}
+            <div class="score-mini-stats">
+              <div>
+                <div class="score-mini-val">${formatScoreNum(avg)}</div>
+                <div class="score-mini-lbl">Trung bình</div>
+              </div>
+              <div>
+                <div class="score-mini-val">${formatScoreNum(maxV)}</div>
+                <div class="score-mini-lbl">Cao nhất</div>
+              </div>
+              <div>
+                <div class="score-mini-val">${formatScoreNum(latestV)}${deltaHtml}</div>
+                <div class="score-mini-lbl">Gần nhất</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderScoresSection() {
+        state.mockScores = Array.isArray(state.mockScores) ? state.mockScores : [];
+        const subjects = getScoreSubjects();
+        if (scoreFilter !== 'all' && !subjects.includes(scoreFilter)) {
+          scoreFilter = 'all';
+        }
+
+        const pillsEl = document.getElementById('scoreFilterPills');
+        if (subjects.length > 0) {
+          pillsEl.style.display = 'flex';
+          const items = [{ key: 'all', label: 'Tất cả' }].concat(subjects.map(s => ({ key: s, label: s })));
+          pillsEl.innerHTML = items.map(it =>
+            '<button class="day-pill ' + (scoreFilter === it.key ? 'active' : '') + '" type="button" data-score-filter="' + escapeHtml(it.key) + '">' + escapeHtml(it.label) + '</button>'
+          ).join('');
+        } else {
+          pillsEl.style.display = 'none';
+          pillsEl.innerHTML = '';
+        }
+
+        const filtered = scoreFilter === 'all'
+          ? state.mockScores
+          : state.mockScores.filter(x => x.subject.trim() === scoreFilter);
+        const colorMap = getSubjectColorMap();
+
+        renderScoreChart(filtered, subjects, colorMap);
+
+        const listEl = document.getElementById('scoresList');
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="week-empty">Chưa có điểm thi thử nào. Bấm "+ Ghi điểm" để theo dõi tiến bộ qua từng đề.</div>';
+          return;
+        }
+        const sortedDesc = [...filtered].sort((a, b) => b.date.localeCompare(a.date));
+        listEl.innerHTML = sortedDesc.map(sc => {
+          const color = colorMap[sc.subject.trim()] || COLORS[0];
+          const maxLabel = (Number(sc.maxScore) || 10) !== 10 ? ('/' + formatScoreNum(sc.maxScore)) : '/10';
+          return `
+            <div class="card score-item" data-action="edit-score" data-id="${escapeHtml(sc.id)}">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <span class="color-dot" style="background:${escapeHtml(color)};"></span>
+                  <span style="font-size:14.5px;font-weight:600;word-break:break-word;">${escapeHtml(sc.subject)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">
+                  ${formatVNDate(parseDateKey(sc.date))}${sc.note ? ' · ' + escapeHtml(sc.note) : ''}
+                </div>
+              </div>
+              <div class="score-value-pill">${formatScoreNum(sc.score)}<span style="font-size:11.5px;font-weight:600;color:var(--text-muted);">${maxLabel}</span></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function populateScoreSuggestions() {
+        const dl = document.getElementById('scoreSubjectSuggestions');
+        if (!dl) return;
+        const set = new Set();
+        state.sessions.forEach(s => { if (s.subject) set.add(s.subject.trim()); });
+        (state.mockScores || []).forEach(sc => { if (sc.subject) set.add(sc.subject.trim()); });
+        dl.innerHTML = Array.from(set).sort((a, b) => a.localeCompare(b, 'vi')).map(name =>
+          '<option value="' + escapeHtml(name) + '"></option>'
+        ).join('');
+      }
+
+      function openScoreModal(scoreId) {
+        const form = document.getElementById('scoreForm');
+        form.reset();
+        populateScoreSuggestions();
+        const delBtn = document.getElementById('deleteScoreBtn');
+        if (scoreId) {
+          const sc = (state.mockScores || []).find(x => x.id === scoreId);
+          if (!sc) return;
+          document.getElementById('scoreModalTitle').textContent = 'Sửa điểm thi thử';
+          document.getElementById('scoreId').value = sc.id;
+          document.getElementById('scoreSubject').value = sc.subject;
+          document.getElementById('scoreValue').value = sc.score;
+          document.getElementById('scoreMax').value = sc.maxScore || 10;
+          document.getElementById('scoreDate').value = sc.date;
+          document.getElementById('scoreNote').value = sc.note || '';
+          delBtn.style.display = 'inline-flex';
+        } else {
+          document.getElementById('scoreModalTitle').textContent = 'Ghi điểm thi thử';
+          document.getElementById('scoreId').value = '';
+          if (scoreFilter !== 'all') {
+            document.getElementById('scoreSubject').value = scoreFilter;
+          }
+          document.getElementById('scoreMax').value = 10;
+          document.getElementById('scoreDate').value = formatDateKey(new Date());
+          delBtn.style.display = 'none';
+        }
+        openModal('scoreModal');
+      }
+
+      document.getElementById('addScoreBtn').addEventListener('click', () => openScoreModal(null));
+
+      document.getElementById('scoreFilterPills').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-score-filter]');
+        if (!pill) return;
+        scoreFilter = pill.dataset.scoreFilter;
+        renderScoresSection();
+      });
+
+      document.getElementById('scoresList').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-action="edit-score"]');
+        if (card) openScoreModal(card.dataset.id);
+      });
+
+      document.getElementById('scoreForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('scoreId').value;
+        const subject = document.getElementById('scoreSubject').value.trim();
+        const score = Number(document.getElementById('scoreValue').value);
+        const maxScore = Number(document.getElementById('scoreMax').value) || 10;
+        const date = document.getElementById('scoreDate').value;
+        const note = document.getElementById('scoreNote').value.trim();
+        if (!subject || !date || isNaN(score) || score < 0) return;
+        if (score > maxScore) {
+          showToast('Điểm đạt được không thể lớn hơn thang điểm');
+          return;
+        }
+        state.mockScores = Array.isArray(state.mockScores) ? state.mockScores : [];
+        if (id) {
+          const idx = state.mockScores.findIndex(x => x.id === id);
+          if (idx !== -1) state.mockScores[idx] = { id, subject, score, maxScore, date, note };
+          showToast('Đã cập nhật điểm thi thử');
+        } else {
+          state.mockScores.push({ id: createId('sc'), subject, score, maxScore, date, note });
+          showToast('Đã ghi điểm ' + subject);
+        }
+        saveState();
+        closeModal('scoreModal');
+        renderScoresSection();
+      });
+
+      document.getElementById('deleteScoreBtn').addEventListener('click', () => {
+        const id = document.getElementById('scoreId').value;
+        if (!id) return;
+        openConfirm('Xóa điểm thi thử này?', 'Mốc điểm này sẽ bị xóa khỏi nhật ký và biểu đồ.', () => {
+          state.mockScores = (state.mockScores || []).filter(x => x.id !== id);
+          saveState();
+          closeModal('scoreModal');
+          renderScoresSection();
+          showToast('Đã xóa điểm thi thử');
+        });
+      });
+
       renderAll();
 
       // Auto pull from cloud on startup if configured
       if (syncConfig.autoSync && buildSyncEndpoint(syncConfig)) {
         pullFromCloud({ silent: true, onlyIfNewer: true, autoPushIfEmpty: false });
+      }
+
+      // Register service worker for Android Chrome PWA install (http/https only)
+      try {
+        if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+          });
+        }
+      } catch (err) {
+        // Ignore in preview environments
       }
     })();
   </script>
